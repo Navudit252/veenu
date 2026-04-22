@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Do you miss me Veenu?</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #fff0f5 0%, #fff8fb 40%, #fce4ec 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Lato', sans-serif;
+    }
+
+    #app {
+      min-height: 520px;
+      width: 100%;
+      max-width: 700px;
+      background: linear-gradient(135deg, #fff0f5 0%, #fff8fb 40%, #fce4ec 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      border: 1px solid #f8bbd0;
+      box-shadow: 0 8px 40px rgba(233, 30, 140, 0.1);
+    }
+
+    .petal {
+      position: absolute;
+      font-size: 18px;
+      opacity: 0.35;
+      animation: floatPetal linear infinite;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    @keyframes floatPetal {
+      0%   { transform: translateY(-30px) rotate(0deg); opacity: 0; }
+      10%  { opacity: 0.35; }
+      90%  { opacity: 0.2; }
+      100% { transform: translateY(600px) rotate(360deg); opacity: 0; }
+    }
+
+    .question-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      color: #c2185b;
+      text-align: center;
+      line-height: 1.5;
+      margin-bottom: 44px;
+      max-width: 520px;
+      animation: fadeSlideIn 0.6s ease;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      position: relative;
+      min-height: 60px;
+    }
+
+    .btn-yes {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      font-weight: 700;
+      padding: 14px 48px;
+      background: #e91e8c;
+      color: #000000;
+      border: 2px solid #880e4f;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(233, 30, 140, 0.3);
+      transition: transform 0.15s, box-shadow 0.15s;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-yes:hover {
+      transform: scale(1.07);
+      box-shadow: 0 6px 24px rgba(233, 30, 140, 0.45);
+    }
+
+    .btn-no {
+      font-family: 'Playfair Display', serif;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 12px 36px;
+      background: #ffffff;
+      color: #000000;
+      border: 2px solid #e91e8c;
+      border-radius: 50px;
+      cursor: pointer;
+      position: fixed;
+      z-index: 9999;
+      user-select: none;
+      box-shadow: 0 2px 10px rgba(233, 30, 140, 0.2);
+    }
+
+    .finale {
+      font-family: 'Playfair Display', serif;
+      font-size: 30px;
+      color: #ad1457;
+      text-align: center;
+      line-height: 1.6;
+      max-width: 540px;
+      animation: heartPop 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+      padding: 20px;
+    }
+
+    @keyframes heartPop {
+      0%   { opacity: 0; transform: scale(0.5) rotate(-5deg); }
+      60%  { transform: scale(1.1) rotate(2deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0); }
+    }
+
+    .hearts-burst {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      pointer-events: none;
+    }
+
+    .h-particle {
+      position: absolute;
+      font-size: 22px;
+      animation: burst 1.2s ease-out forwards;
+      transform: translate(-50%, -50%);
+    }
+
+    @keyframes burst {
+      0%   { opacity: 1; transform: translate(-50%, -50%) scale(0); }
+      50%  { opacity: 1; }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.2); }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="question" class="question-text">Do you miss me Veenu? 🌸</div>
+    <div class="btn-row" id="btn-row">
+      <button class="btn-yes" id="btn-yes">Yes 💗</button>
+      <button class="btn-no" id="btn-no">No</button>
+    </div>
+  </div>
+
+  <script>
+    const phases = [
+      "Do you miss me Veenu? 🌸",
+      "Do you really miss me, my Rasmalai? 🍮",
+      "Aap bahut achi fasal ho kya me aapka keeda banjau? 🥰"
+    ];
+
+    let phase = 0;
+    const btnYes = document.getElementById('btn-yes');
+    const btnNo = document.getElementById('btn-no');
+    const questionEl = document.getElementById('question');
+    const btnRow = document.getElementById('btn-row');
+    const app = document.getElementById('app');
+
+    function initNoButton() {
+      const rect = app.getBoundingClientRect();
+      btnNo.style.left = (rect.left + rect.width / 2 + 80) + 'px';
+      btnNo.style.top = (rect.top + rect.height / 2 + 10) + 'px';
+    }
+
+    function moveNoButton(e) {
+      const nr = btnNo.getBoundingClientRect();
+      const cx = nr.left + nr.width / 2;
+      const cy = nr.top + nr.height / 2;
+      const dx = e.clientX - cx;
+      const dy = e.clientY - cy;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 120) {
+        const ar = app.getBoundingClientRect();
+        const margin = 60;
+        let nx, ny, attempts = 0;
+        do {
+          nx = ar.left + margin + Math.random() * (ar.width - 2 * margin - btnNo.offsetWidth);
+          ny = ar.top + margin + Math.random() * (ar.height - 2 * margin - btnNo.offsetHeight);
+          attempts++;
+        } while (
+          attempts < 20 &&
+          Math.sqrt((e.clientX - nx - btnNo.offsetWidth / 2) ** 2 + (e.clientY - ny - btnNo.offsetHeight / 2) ** 2) < 130
+        );
+        btnNo.style.left = nx + 'px';
+        btnNo.style.top = ny + 'px';
+      }
+    }
+
+    document.addEventListener('mousemove', moveNoButton);
+
+    btnYes.addEventListener('click', () => {
+      phase++;
+      if (phase < phases.length) {
+        questionEl.style.animation = 'none';
+        void questionEl.offsetWidth;
+        questionEl.style.animation = 'fadeSlideIn 0.6s ease';
+        questionEl.textContent = phases[phase];
+      } else {
+        showFinale();
+      }
+    });
+
+    function showFinale() {
+      document.removeEventListener('mousemove', moveNoButton);
+      btnRow.remove();
+      btnNo.remove();
+      burstHearts();
+      questionEl.style.animation = 'none';
+      void questionEl.offsetWidth;
+      questionEl.classList.remove('question-text');
+      questionEl.classList.add('finale');
+      questionEl.innerHTML = '🌹 Thank you meri ulti gulaab ki phool 🌹';
+      addPetals(18);
+    }
+
+    function burstHearts() {
+      const container = document.createElement('div');
+      container.className = 'hearts-burst';
+      app.appendChild(container);
+      const emojis = ['💗','💕','💞','🌸','💖','🌷','💝'];
+      for (let i = 0; i < 14; i++) {
+        const h = document.createElement('div');
+        h.className = 'h-particle';
+        const angle = (i / 14) * 360;
+        const dist = 80 + Math.random() * 80;
+        const tx = Math.cos(angle * Math.PI / 180) * dist;
+        const ty = Math.sin(angle * Math.PI / 180) * dist;
+        h.style.setProperty('--tx', tx + 'px');
+        h.style.setProperty('--ty', ty + 'px');
+        h.style.animationDelay = (Math.random() * 0.3) + 's';
+        h.textContent = emojis[i % emojis.length];
+        container.appendChild(h);
+      }
+      setTimeout(() => container.remove(), 2000);
+    }
+
+    function addPetals(n) {
+      const symbols = ['🌸','🌷','🌹','💮','🌺'];
+      for (let i = 0; i < n; i++) {
+        const p = document.createElement('div');
+        p.className = 'petal';
+        p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        p.style.left = (Math.random() * 100) + '%';
+        p.style.top = '-30px';
+        p.style.fontSize = (12 + Math.random() * 14) + 'px';
+        p.style.animationDuration = (4 + Math.random() * 5) + 's';
+        p.style.animationDelay = (Math.random() * 4) + 's';
+        app.appendChild(p);
+      }
+    }
+
+    addPetals(8);
+    setTimeout(initNoButton, 150);
+    window.addEventListener('resize', initNoButton);
+  </script>
+</body>
+</html>
